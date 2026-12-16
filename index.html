@@ -127,11 +127,11 @@ footer button{background:none;border:0;color:var(--mute);cursor:pointer;text-dec
 const CONFIG = {
   TITLE: '우리 반 게임 인기투표',
   SUBTITLE: '파이썬으로 만든 친구들의 게임을 해 보고, 가장 마음에 든 게임에 코인을 넣어 주세요.',
-  PADLET_URL: '',               // 패들렛 주소 (https://...) 넣으면 '패들렛에서 게임 보기' 버튼이 생겨요
-  SCRIPT_URL: ''                // 구글 Apps Script 웹앱 주소. 비워 두면 '연습 모드'(이 기기에서만 저장)
+  PADLET_URL: 'https://padlet.com/ulralra2/padlet-s0267rowde801wl6vjux',               // 패들렛 주소 (https://...) 넣으면 '패들렛에서 게임 보기' 버튼이 생겨요
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbylB9GIhkrxoDgumXq38RG73wMaR9AkWi-NkgKZwLaQPMpG55FYRzqdg_CNLEB0W5M/exec'                // 구글 Apps Script 웹앱 주소. 비워 두면 '연습 모드'(이 기기에서만 저장)
 };
 // 최대 투표수, 반 목록, 투표 열기/닫기는 '선생님 메뉴'에서 설정해요.
-const LOCAL_PIN = '1234';       // 연습 모드에서만 쓰는 교사 비밀번호 (실제 비밀번호는 Apps Script의 PIN)
+const LOCAL_PIN = '0543';       // 연습 모드에서만 쓰는 교사 비밀번호 (실제 비밀번호는 Apps Script의 PIN)
 /* ===================================================== */
 
 const LOCAL = !CONFIG.SCRIPT_URL;
