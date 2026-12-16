@@ -1,0 +1,77 @@
+// 게임 인기투표 - 구글 시트 연동용 Apps Script
+// 시트의 [확장 프로그램 > Apps Script]에 붙여넣고, 웹 앱으로 배포하세요.
+
+const PIN = '0543';      // 교사 비밀번호 (꼭 바꾸세요)
+const MAX_VOTES = 3;     // HTML의 CONFIG.MAX_VOTES와 같게
+
+const GAME_HEAD = ['id', 'maker', 'title', 'link', 'desc'];
+const VOTE_HEAD = ['time', 'studentId', 'name', 'gameIds'];
+
+function sheet_(name, head) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(head); }
+  return s;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+// 수식으로 해석되지 않게 막기
+function safe_(v) {
+  v = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+function games_() {
+  const rows = sheet_('games', GAME_HEAD).getDataRange().getValues().slice(1);
+  return rows.filter(r => r[0]).map(r => ({
+    id: String(r[0]), maker: String(r[1]), title: String(r[2]), link: String(r[3]), desc: String(r[4])
+  }));
+}
+
+function results_() {
+  const rows = sheet_('votes', VOTE_HEAD).getDataRange().getValues().slice(1);
+  const latest = {};                       // 같은 학번은 마지막 투표만 인정
+  rows.forEach(r => { latest[String(r[1])] = String(r[3]).split(',').filter(String); });
+  const cnt = {};
+  Object.keys(latest).forEach(k => latest[k].forEach(id => cnt[id] = (cnt[id] || 0) + 1));
+  return {
+    voters: Object.keys(latest).length,
+    games: games_().map(g => Object.assign({}, g, { count: cnt[g.id] || 0 }))
+  };
+}
+
+function doGet(e) {
+  const a = e.parameter.action;
+  if (a === 'games') return json_({ games: games_() });
+  if (a === 'results') {
+    if (e.parameter.pin !== PIN) return json_({ error: 'pin' });
+    return json_(results_());
+  }
+  return json_({ error: 'unknown' });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const b = JSON.parse(e.postData.contents);
+    if (b.action === 'vote') {
+      const ids = (b.ids || []).slice(0, MAX_VOTES).map(String);
+      sheet_('votes', VOTE_HEAD).appendRow([new Date(), safe_(b.studentId), safe_(b.name), ids.join(',')]);
+      return json_({ ok: true });
+    }
+    if (b.action === 'setGames') {
+      if (b.pin !== PIN) return json_({ error: 'pin' });
+      const s = sheet_('games', GAME_HEAD);
+      s.clearContents();
+      s.appendRow(GAME_HEAD);
+      (b.games || []).forEach((g, i) =>
+        s.appendRow(['g' + (i + 1), safe_(g.maker), safe_(g.title), g.link || '', safe_(g.desc)]));
+      return json_({ ok: true });
+    }
+    return json_({ error: 'unknown' });
+  } finally {
+    lock.releaseLock();
+  }
+}
