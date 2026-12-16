@@ -29,13 +29,14 @@ header.top{padding:18px 0 10px}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--line)}
 .btn.coral{background:var(--coral);color:#fff}
+.btn.mint{background:var(--mint)}
 .btn.ghost{background:#fff}
 .btn.small{padding:6px 12px;font-size:14px;box-shadow:3px 3px 0 var(--line)}
 a.btn{display:inline-block;text-decoration:none}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:16px;box-shadow:6px 6px 0 var(--line);padding:22px;margin:18px 0}
 label{display:block;font-weight:700;margin:0 0 4px}
-input[type=text],input[type=password],textarea{width:100%;font:inherit;padding:10px 12px;border:3px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;font:inherit;padding:10px 12px;border:3px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 textarea{min-height:170px;resize:vertical;font-size:14px}
 .row{display:flex;gap:14px;flex-wrap:wrap}
 .row>div{flex:1 1 180px}
@@ -47,7 +48,7 @@ textarea{min-height:170px;resize:vertical;font-size:14px}
 .tray{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   background:var(--ink);color:#fff;border-radius:0 0 16px 16px;padding:10px 16px;margin:0 -4px;box-shadow:0 4px 0 rgba(27,31,75,.25)}
 .tray b{font-family:var(--head);font-weight:400;font-size:18px}
-.coins{display:flex;gap:8px}
+.coins{display:flex;gap:8px;flex-wrap:wrap}
 .coin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-size:15px;
   border:3px dashed rgba(255,255,255,.45);color:rgba(255,255,255,.45)}
 .coin.on{background:var(--gold);border:3px solid #fff;color:var(--ink)}
@@ -66,8 +67,21 @@ textarea{min-height:170px;resize:vertical;font-size:14px}
 .game.picked .stamp{display:grid;animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.3) rotate(-40deg)}to{transform:scale(1) rotate(-12deg)}}
 @media (prefers-reduced-motion:reduce){.game.picked .stamp{animation:none}.btn{transition:none}}
-
 .submitbar{text-align:center;margin:10px 0 0}
+
+/* 반 관리 */
+.cls{display:grid;grid-template-columns:1fr auto auto auto;gap:10px 14px;align-items:center;padding:12px 0;border-top:2px solid rgba(27,31,75,.15)}
+.cls:first-of-type{border-top:0}
+.cls .nm{font-family:var(--head);font-size:20px}
+.cls .nm small{font-family:var(--body);font-size:13px;color:var(--mute);margin-left:6px}
+.cls .mx{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;white-space:nowrap}
+.cls .mx input{width:70px;padding:6px 8px}
+.sw{display:flex;align-items:center;gap:8px;font-weight:700;margin:0;cursor:pointer;white-space:nowrap}
+.sw input{width:22px;height:22px;accent-color:var(--mint)}
+.cls .acts2{display:flex;gap:8px}
+@media (max-width:640px){.cls{grid-template-columns:1fr 1fr}.cls .nm{grid-column:1/-1}}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.addrow>div{flex:1 1 140px}
 
 /* 결과 */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:10px 0 24px}
@@ -88,10 +102,13 @@ textarea{min-height:170px;resize:vertical;font-size:14px}
 .rank small{color:var(--mute)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
 .chip{background:#fff;border:3px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:700}
+.chip.open{background:#d9faee}
+.chip.shut{background:var(--coral-soft)}
 footer{text-align:center;margin-top:30px}
 footer button{background:none;border:0;color:var(--mute);cursor:pointer;text-decoration:underline;font:inherit}
 .center{text-align:center}
 .big{font-size:60px;line-height:1}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -110,50 +127,84 @@ footer button{background:none;border:0;color:var(--mute);cursor:pointer;text-dec
 const CONFIG = {
   TITLE: '우리 반 게임 인기투표',
   SUBTITLE: '파이썬으로 만든 친구들의 게임을 해 보고, 가장 마음에 든 게임에 코인을 넣어 주세요.',
-  MAX_VOTES: 3,                 // 한 사람이 쓸 수 있는 코인 수
-  PADLET_URL: 'https://padlet.com/ulralra2/padlet-s0267rowde801wl6vjux',               // 패들렛 주소 (https://...) 넣으면 '패들렛에서 게임 보기' 버튼이 생겨요
-  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbylB9GIhkrxoDgumXq38RG73wMaR9AkWi-NkgKZwLaQPMpG55FYRzqdg_CNLEB0W5M/exec'                // 구글 Apps Script 웹앱 주소. 비워 두면 '연습 모드'(이 기기에서만 저장)
+  PADLET_URL: '',               // 패들렛 주소 (https://...) 넣으면 '패들렛에서 게임 보기' 버튼이 생겨요
+  SCRIPT_URL: ''                // 구글 Apps Script 웹앱 주소. 비워 두면 '연습 모드'(이 기기에서만 저장)
 };
+// 최대 투표수, 반 목록, 투표 열기/닫기는 '선생님 메뉴'에서 설정해요.
 const LOCAL_PIN = '1234';       // 연습 모드에서만 쓰는 교사 비밀번호 (실제 비밀번호는 Apps Script의 PIN)
 /* ===================================================== */
 
 const LOCAL = !CONFIG.SCRIPT_URL;
-const LS_KEY = 'gamevote_v1';
-let mem = {games:[], votes:{}};
+const LS_KEY = 'gamevote_v2';
+let mem = {classes:[], games:{}, votes:{}};
 const localDB = {
   load(){ try{ const s=localStorage.getItem(LS_KEY); if(s) mem=JSON.parse(s); }catch(e){} return mem; },
   save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(mem)); }catch(e){} }
 };
+const clampMax = n => { n=parseInt(n,10); return isNaN(n)?3:Math.min(30,Math.max(1,n)); };
 
 /* ---------- 데이터 접근 ---------- */
 async function post(body){
   const r = await fetch(CONFIG.SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
   return r.json();
 }
-async function apiGames(){
-  if(LOCAL) return localDB.load().games;
-  const r = await fetch(CONFIG.SCRIPT_URL+'?action=games'); return (await r.json()).games || [];
+async function get(params){
+  const r = await fetch(CONFIG.SCRIPT_URL+'?'+new URLSearchParams(params)); return r.json();
 }
-async function apiVote(studentId, name, ids){
-  if(LOCAL){ localDB.load(); mem.votes[studentId]={name, ids}; localDB.save(); return {ok:true}; }
-  return post({action:'vote', studentId, name, ids});
-}
-async function apiResults(pin){
-  if(LOCAL){
-    if(pin!==LOCAL_PIN) return {error:'pin'};
-    localDB.load(); const cnt={};
-    Object.values(mem.votes).forEach(v=>v.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1));
-    return {voters:Object.keys(mem.votes).length, games:mem.games.map(g=>({...g,count:cnt[g.id]||0}))};
+const A = {
+  async config(){
+    if(LOCAL) return localDB.load().classes;
+    return (await get({action:'config'})).classes || [];
+  },
+  async games(cls){
+    if(LOCAL) return localDB.load().games[cls]||[];
+    return (await get({action:'games','class':cls})).games || [];
+  },
+  async vote(cls,studentId,name,ids){
+    if(LOCAL){
+      localDB.load(); const c=mem.classes.find(x=>x.name===cls);
+      if(!c||!c.active) return {error:'closed'};
+      (mem.votes[cls]=mem.votes[cls]||{})[studentId]={name,ids:ids.slice(0,c.maxVotes)}; localDB.save(); return {ok:true};
+    }
+    return post({action:'vote','class':cls,studentId,name,ids});
+  },
+  async info(pin){
+    if(LOCAL){ if(pin!==LOCAL_PIN) return {error:'pin'}; return {classes:localDB.load().classes, sheetUrl:''}; }
+    return get({action:'info',pin});
+  },
+  async results(pin,cls){
+    if(LOCAL){
+      if(pin!==LOCAL_PIN) return {error:'pin'};
+      localDB.load(); const cnt={}, v=mem.votes[cls]||{};
+      Object.values(v).forEach(x=>x.ids.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+      return {voters:Object.keys(v).length, games:(mem.games[cls]||[]).map(g=>({...g,count:cnt[g.id]||0}))};
+    }
+    return get({action:'results',pin,'class':cls});
+  },
+  async saveClass(pin,c){
+    if(LOCAL){
+      if(pin!==LOCAL_PIN) return {error:'pin'};
+      localDB.load(); const i=mem.classes.findIndex(x=>x.name===c.name);
+      const row={name:c.name,maxVotes:clampMax(c.maxVotes),active:!!c.active};
+      if(i>=0) mem.classes[i]=row; else mem.classes.push(row); localDB.save(); return {ok:true};
+    }
+    return post({action:'saveClass',pin,...c});
+  },
+  async deleteClass(pin,name){
+    if(LOCAL){
+      if(pin!==LOCAL_PIN) return {error:'pin'};
+      localDB.load(); mem.classes=mem.classes.filter(x=>x.name!==name); delete mem.games[name]; localDB.save(); return {ok:true};
+    }
+    return post({action:'deleteClass',pin,name});
+  },
+  async setGames(pin,cls,list){
+    if(LOCAL){
+      if(pin!==LOCAL_PIN) return {error:'pin'};
+      localDB.load(); mem.games[cls]=list.map((g,i)=>({id:'g'+(i+1),...g})); localDB.save(); return {ok:true};
+    }
+    return post({action:'setGames',pin,'class':cls,games:list});
   }
-  const r = await fetch(CONFIG.SCRIPT_URL+'?action=results&pin='+encodeURIComponent(pin)); return r.json();
-}
-async function apiSetGames(pin, list){
-  if(LOCAL){
-    if(pin!==LOCAL_PIN) return {error:'pin'};
-    localDB.load(); mem.games=list.map((g,i)=>({id:'g'+(i+1),...g})); localDB.save(); return {ok:true};
-  }
-  return post({action:'setGames', pin, games:list});
-}
+};
 
 /* ---------- 유틸 ---------- */
 const $app = document.getElementById('app');
@@ -169,34 +220,50 @@ function h(tag, attrs, ...kids){
 }
 const safeUrl = u => /^https:\/\//i.test(u||'') ? u : null;
 const norm = s => (s||'').replace(/\s/g,'');
+const cleanName = s => (s||'').replace(/[,|]/g,'').trim();
 function mount(...nodes){ $app.replaceChildren(...nodes); window.scrollTo({top:0}); }
 
 document.getElementById('title').textContent = '🎮 ' + CONFIG.TITLE;
 document.getElementById('subtitle').textContent = CONFIG.SUBTITLE;
-if(LOCAL) document.getElementById('modeBanner').append(h('div',{class:'banner'},'연습 모드: 투표가 이 기기에만 저장돼요. 학생들과 함께 쓰려면 구글 시트를 연결하세요.'));
+if(LOCAL) document.getElementById('modeBanner').append(h('div',{class:'banner'},'연습 모드: 투표가 이 기기에만 저장돼요 (교사 비밀번호 1234). 학생들과 함께 쓰려면 구글 시트를 연결하세요.'));
 
-let games=[], me={id:'',name:''}, picks=new Set(), adminPin='';
+let classes=[], cur=null, games=[], me={cls:'',id:'',name:''}, picks=new Set(), adminPin='', adminClass='', flash=null;
 
-/* ---------- 1. 학생 정보 입력 ---------- */
-function viewLogin(msg){
+/* ---------- 1. 반 · 학생 정보 입력 ---------- */
+async function viewLogin(msg){
+  mount(h('p',{class:'center'},'불러오는 중…'));
+  try{ classes=await A.config(); }
+  catch(e){
+    mount(h('section',{class:'panel center'},h('p',{class:'msg'},'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'),
+      h('p',{},h('button',{class:'btn',type:'button',onclick:()=>viewLogin()},'다시 시도'))));
+    return;
+  }
+  if(!classes.length){
+    mount(h('section',{class:'panel center'},h('h2',{},'아직 투표가 준비되지 않았어요'),h('p',{class:'sub'},'선생님이 반을 만들면 여기에 나타나요.')));
+    return;
+  }
+  const sel=h('select',{id:'scls'},
+    h('option',{value:''},'반을 선택하세요'),
+    classes.map(c=>h('option',{value:c.name,disabled:!c.active},c.name+(c.active?'':' (투표 닫힘)'))));
+  if(classes.some(c=>c.name===me.cls&&c.active)) sel.value=me.cls;
   const id=h('input',{type:'text',id:'sid',autocomplete:'off',placeholder:'예: 10215',inputmode:'numeric'});
   const nm=h('input',{type:'text',id:'sname',autocomplete:'off',placeholder:'예: 홍길동'});
   id.value=me.id; nm.value=me.name;
-  const err=h('div',{});
-  if(msg) err.append(h('p',{class:'msg'},msg));
+  const err=h('div',{}); if(msg) err.append(h('p',{class:'msg'},msg));
   const go=async()=>{
-    const a=id.value.trim(), b=nm.value.trim();
-    if(!a||!b){ err.replaceChildren(h('p',{class:'msg'},'학번과 이름을 모두 입력해 주세요.')); return; }
-    me={id:a,name:b}; picks=new Set();
+    const c=classes.find(x=>x.name===sel.value), a=id.value.trim(), b=nm.value.trim();
+    if(!c||!a||!b){ err.replaceChildren(h('p',{class:'msg'},'반, 학번, 이름을 모두 입력해 주세요.')); return; }
+    me={cls:c.name,id:a,name:b}; cur=c; picks=new Set();
     mount(h('p',{class:'center'},'게임 목록을 불러오는 중…'));
-    try{ games=await apiGames(); }catch(e){ return viewLogin('게임 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
+    try{ games=await A.games(c.name); }catch(e){ return viewLogin('게임 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
     viewVote();
   };
   nm.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
   const kids=[h('section',{class:'panel'},
     h('h2',{},'투표 시작하기'),
     h('p',{class:'sub'},'학번과 이름은 한 사람이 한 번만 투표하도록 확인할 때만 써요.'),
-    h('div',{class:'row',style:'margin-top:14px'}, h('div',{},h('label',{for:'sid'},'학번'),id), h('div',{},h('label',{for:'sname'},'이름'),nm)),
+    h('div',{style:'margin-top:14px'},h('label',{for:'scls'},'반'),sel),
+    h('div',{class:'row',style:'margin-top:12px'}, h('div',{},h('label',{for:'sid'},'학번'),id), h('div',{},h('label',{for:'sname'},'이름'),nm)),
     err,
     h('p',{style:'margin:16px 0 0'}, h('button',{class:'btn',type:'button',onclick:go},'투표하러 가기'))
   )];
@@ -207,15 +274,15 @@ function viewLogin(msg){
 
 /* ---------- 2. 투표 ---------- */
 function viewVote(){
-  const max=CONFIG.MAX_VOTES;
+  const max=cur.maxVotes;
   if(!games.length){
-    mount(h('section',{class:'panel center'},h('h2',{},'아직 등록된 게임이 없어요'),h('p',{class:'sub'},'선생님이 게임을 등록하면 여기에 나타나요.'),
+    mount(h('section',{class:'panel center'},h('h2',{},`${me.cls}에 등록된 게임이 아직 없어요`),h('p',{class:'sub'},'선생님이 게임을 등록하면 여기에 나타나요.'),
       h('p',{},h('button',{class:'btn ghost',type:'button',onclick:()=>viewLogin()},'처음으로'))));
     return;
   }
   const coinEls=Array.from({length:max},()=>h('span',{class:'coin'},'표'));
   const left=h('b',{});
-  const tray=h('div',{class:'tray'}, h('div',{},h('b',{},me.name+'님의 코인 '),left), h('div',{class:'coins'},coinEls));
+  const tray=h('div',{class:'tray'}, h('div',{},h('b',{},`${me.cls} ${me.name}님의 코인 `),left), h('div',{class:'coins'},coinEls));
   const submit=h('button',{class:'btn coral',type:'button'},'투표 완료하기');
   const err=h('div',{});
   const cards=[];
@@ -248,7 +315,7 @@ function viewVote(){
     const el=h('article',{class:'game'+(mine?' mine':'')},
       h('span',{class:'stamp','aria-hidden':'true'},'표'),
       h('h3',{},g.title), h('div',{class:'by'},'만든 사람: '+g.maker),
-      g.desc?h('p',{class:'desc'},g.desc):h('p',{class:'desc'}),
+      h('p',{class:'desc'},g.desc||''),
       acts);
     cards.push({g,el,btn,mine});
   });
@@ -256,8 +323,10 @@ function viewVote(){
   submit.addEventListener('click',async()=>{
     submit.disabled=true; err.replaceChildren();
     try{
-      const res=await apiVote(me.id,me.name,[...picks]);
-      if(res&&res.ok) viewDone(); else throw new Error();
+      const res=await A.vote(me.cls,me.id,me.name,[...picks]);
+      if(res&&res.ok) viewDone();
+      else if(res&&res.error==='closed') viewLogin('이 반의 투표가 닫혔어요. 선생님께 문의해 주세요.');
+      else throw new Error();
     }catch(e){
       err.replaceChildren(h('p',{class:'msg'},'투표를 저장하지 못했어요. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.'));
       submit.disabled=false;
@@ -281,7 +350,7 @@ function viewDone(){
     h('p',{style:'font-weight:700;font-size:18px'},chosen.map(g=>g.title).join(' · ')),
     h('p',{class:'sub'},'마음이 바뀌면 같은 학번으로 다시 투표해 보세요. 마지막 투표만 인정돼요.'),
     h('p',{style:'margin-top:16px'},
-      h('button',{class:'btn',type:'button',onclick:()=>{me={id:'',name:''};picks=new Set();viewLogin();}},'다음 친구 투표하기'))
+      h('button',{class:'btn',type:'button',onclick:()=>{me={cls:me.cls,id:'',name:''};picks=new Set();viewLogin();}},'다음 친구 투표하기'))
   ));
 }
 
@@ -293,7 +362,7 @@ function viewAdminLock(msg){
   pin.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
   mount(h('section',{class:'panel'},h('h2',{},'선생님 메뉴'),
     h('div',{style:'margin-top:12px'},h('label',{for:'pin'},'교사 비밀번호'),pin), err,
-    h('p',{style:'display:flex;gap:10px;margin:16px 0 0'},
+    h('div',{class:'btnrow'},
       h('button',{class:'btn',type:'button',onclick:go},'열기'),
       h('button',{class:'btn ghost',type:'button',onclick:()=>viewLogin()},'학생 화면으로'))));
   pin.focus();
@@ -301,71 +370,132 @@ function viewAdminLock(msg){
 
 async function viewAdmin(){
   mount(h('p',{class:'center'},'불러오는 중…'));
-  let res, list;
-  try{ [res,list]=await Promise.all([apiResults(adminPin),apiGames()]); }
-  catch(e){ return viewAdminLock('서버에 연결하지 못했어요. 주소 설정을 확인해 주세요.'); }
-  if(res.error) return viewAdminLock('비밀번호가 맞지 않아요.');
-
-  const sorted=[...res.games].sort((a,b)=>b.count-a.count);
-  const total=sorted.reduce((s,g)=>s+g.count,0), top=sorted[0]?sorted[0].count:0;
-
-  /* 시상대 */
-  const podSrc=sorted.filter(g=>g.count>0).slice(0,3);
-  const order=[1,0,2].filter(i=>podSrc[i]);
-  const podium=podSrc.length?h('div',{class:'podium'},order.map(i=>{
-    const g=podSrc[i];
-    return h('div',{class:'pod p'+(i+1)},h('div',{class:'name'},g.title),h('div',{class:'by'},g.maker),h('div',{class:'blk'},(i+1)+'위'));
-  })):null;
-
-  const ranking=h('div',{},sorted.length?sorted.map((g,i)=>
-    h('div',{class:'rank'},
-      h('div',{class:'n'},String(i+1)),
-      h('div',{},h('b',{},g.title),' ',h('small',{},g.maker),h('div',{class:'bar'},h('i',{style:`width:${top?Math.round(g.count/top*100):0}%`}))),
-      h('div',{class:'c'},g.count+'표')))
-    :h('p',{class:'sub'},'등록된 게임이 없어요.'));
-
-  const csv=()=>{
-    const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
-    const rows=[['순위','게임','만든 사람','득표']].concat(sorted.map((g,i)=>[i+1,g.title,g.maker,g.count]));
-    const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
-    const a=h('a',{href:URL.createObjectURL(blob),download:'게임_인기투표_결과.csv'}); document.body.append(a); a.click(); a.remove();
-  };
-
-  /* 게임 등록 */
-  const ta=h('textarea',{id:'bulk',spellcheck:'false',placeholder:'홍길동 | 뱀 게임 | https://padlet.com/... | 방향키로 먹이를 먹는 게임\n김하늘 | 벽돌깨기 | https://padlet.com/...'});
-  ta.value=list.map(g=>[g.maker,g.title,g.link||'',g.desc||''].join(' | ')).join('\n');
-  const saveMsg=h('div',{});
-  const save=async()=>{
-    const out=[];
-    for(const line of ta.value.split('\n')){
-      if(!line.trim()) continue;
-      const [maker,title,link,desc]=line.split('|').map(s=>(s||'').trim());
-      if(!maker||!title){ saveMsg.replaceChildren(h('p',{class:'msg'},'"만든 사람 | 게임 제목" 형식을 지켜 주세요: '+line)); return; }
-      out.push({maker,title,link:safeUrl(link)||'',desc:desc||''});
+  let info, res=null, list=[];
+  try{
+    info=await A.info(adminPin);
+    if(info.error) return viewAdminLock('비밀번호가 맞지 않아요.');
+    if(!info.classes.some(c=>c.name===adminClass)) adminClass=info.classes[0]?info.classes[0].name:'';
+    if(adminClass){
+      [res,list]=await Promise.all([A.results(adminPin,adminClass),A.games(adminClass)]);
+      if(res.error) return viewAdminLock('비밀번호가 맞지 않아요.');
     }
-    saveMsg.replaceChildren(h('p',{class:'msg'},'저장하는 중…'));
-    try{
-      const r=await apiSetGames(adminPin,out);
-      saveMsg.replaceChildren(r.ok?h('p',{class:'msg ok'},`게임 ${out.length}개를 저장했어요.`):h('p',{class:'msg'},'저장하지 못했어요. 비밀번호를 확인해 주세요.'));
-    }catch(e){ saveMsg.replaceChildren(h('p',{class:'msg'},'서버에 연결하지 못했어요.')); }
-  };
+  }catch(e){ return viewAdminLock('서버에 연결하지 못했어요. 주소 설정을 확인해 주세요.'); }
 
-  mount(
-    h('section',{class:'panel'},
-      h('h2',{},'투표 결과'),
-      h('div',{class:'stats'},h('span',{class:'chip'},`참여 ${res.voters}명`),h('span',{class:'chip'},`총 ${total}표`)),
-      podium, ranking,
-      h('p',{style:'display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0'},
-        h('button',{class:'btn small',type:'button',onclick:viewAdmin},'결과 새로고침'),
-        h('button',{class:'btn small ghost',type:'button',onclick:csv},'CSV로 저장'))),
-    h('section',{class:'panel'},
-      h('h2',{},'게임 등록'),
-      h('p',{class:'sub'},'한 줄에 게임 하나씩, 칸은 | 로 나눠 주세요: 만든 사람 | 게임 제목 | 패들렛 글 주소(선택) | 한 줄 소개(선택)'),
-      h('p',{class:'sub'},'투표가 시작된 뒤에 목록을 바꾸면 득표가 엉킬 수 있으니, 등록은 투표 전에 끝내 주세요.'),
-      h('div',{style:'margin-top:10px'},ta), saveMsg,
-      h('p',{style:'margin:14px 0 0'},h('button',{class:'btn',type:'button',onclick:save},'게임 목록 저장'))),
-    h('p',{class:'center'},h('button',{class:'btn ghost',type:'button',onclick:()=>{adminPin='';viewLogin();}},'학생 화면으로'))
-  );
+  const note=flash; flash=null;
+  const reload=(m,ok)=>{ flash={m,ok}; viewAdmin(); };
+  const fail=r=>reload(r&&r.error==='pin'?'비밀번호가 맞지 않아요.':'저장하지 못했어요. 다시 시도해 주세요.',false);
+
+  /* --- 반 관리 --- */
+  const clsRows=info.classes.map(c=>{
+    const mx=h('input',{type:'number',min:'1',max:'30',value:c.maxVotes,'aria-label':c.name+' 최대 투표수'});
+    const on=h('input',{type:'checkbox'}); on.checked=c.active;
+    const saveIt=async()=>{
+      try{ const r=await A.saveClass(adminPin,{name:c.name,maxVotes:clampMax(mx.value),active:on.checked});
+        r.ok?reload(`${c.name} 설정을 저장했어요.`,true):fail(r); }catch(e){ fail(); }
+    };
+    return h('div',{class:'cls'},
+      h('div',{class:'nm'},c.name,h('small',{},c.active?'투표 열림':'투표 닫힘')),
+      h('div',{class:'mx'},'최대 투표수',mx),
+      h('label',{class:'sw'},on,'투표 열기'),
+      h('div',{class:'acts2'},
+        h('button',{class:'btn small mint',type:'button',onclick:saveIt},'저장'),
+        h('button',{class:'btn small ghost',type:'button',onclick:async()=>{
+          if(!confirm(`${c.name}을(를) 삭제할까요? 등록한 게임 목록이 지워져요. (투표 기록은 시트에 남아요)`)) return;
+          try{ const r=await A.deleteClass(adminPin,c.name); r.ok?reload(`${c.name}을(를) 삭제했어요.`,true):fail(r); }catch(e){ fail(); }
+        }},'삭제')));
+  });
+  const newName=h('input',{type:'text',id:'newcls',placeholder:'예: 1학년 3반',autocomplete:'off'});
+  const newMax=h('input',{type:'number',id:'newmax',min:'1',max:'30',value:'3'});
+  const addCls=async()=>{
+    const name=cleanName(newName.value);
+    if(!name){ reload('반 이름을 입력해 주세요.',false); return; }
+    try{ const r=await A.saveClass(adminPin,{name,maxVotes:clampMax(newMax.value),active:false});
+      r.ok?reload(`${name}을(를) 만들었어요. 게임을 등록한 뒤 '투표 열기'를 켜 주세요.`,true):fail(r); }catch(e){ fail(); }
+  };
+  const sheetBtn=info.sheetUrl&&safeUrl(info.sheetUrl)
+    ?h('a',{class:'btn small',href:info.sheetUrl,target:'_blank',rel:'noopener'},'구글 시트 열기')
+    :null;
+
+  const panelClasses=h('section',{class:'panel'},
+    h('div',{style:'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center'},h('h2',{},'반 관리'),sheetBtn),
+    h('p',{class:'sub'},'반마다 최대 투표수를 정하고, 투표를 열면 그 반 학생만 투표할 수 있어요. 설정을 바꾼 뒤 [저장]을 눌러 주세요.'),
+    note?h('p',{class:'msg'+(note.ok?' ok':'')},note.m):null,
+    h('div',{style:'margin-top:8px'},info.classes.length?clsRows:h('p',{class:'sub'},'아직 만든 반이 없어요. 아래에서 반을 추가해 주세요.')),
+    h('div',{class:'addrow'},
+      h('div',{},h('label',{for:'newcls'},'새 반 이름'),newName),
+      h('div',{style:'flex:0 1 110px'},h('label',{for:'newmax'},'최대 투표수'),newMax),
+      h('button',{class:'btn',type:'button',onclick:addCls},'반 추가')));
+
+  const kids=[panelClasses];
+
+  if(adminClass){
+    const picker=h('select',{id:'acls','aria-label':'반 선택'},info.classes.map(c=>h('option',{value:c.name},c.name)));
+    picker.value=adminClass;
+    picker.addEventListener('change',()=>{ adminClass=picker.value; viewAdmin(); });
+    const curC=info.classes.find(c=>c.name===adminClass);
+
+    const sorted=[...res.games].sort((a,b)=>b.count-a.count);
+    const total=sorted.reduce((s,g)=>s+g.count,0), top=sorted[0]?sorted[0].count:0;
+    const podSrc=sorted.filter(g=>g.count>0).slice(0,3);
+    const podium=podSrc.length?h('div',{class:'podium'},[1,0,2].filter(i=>podSrc[i]).map(i=>{
+      const g=podSrc[i];
+      return h('div',{class:'pod p'+(i+1)},h('div',{class:'name'},g.title),h('div',{class:'by'},g.maker),h('div',{class:'blk'},(i+1)+'위'));
+    })):null;
+    const ranking=h('div',{},sorted.length?sorted.map((g,i)=>
+      h('div',{class:'rank'},
+        h('div',{class:'n'},String(i+1)),
+        h('div',{},h('b',{},g.title),' ',h('small',{},g.maker),h('div',{class:'bar'},h('i',{style:`width:${top?Math.round(g.count/top*100):0}%`}))),
+        h('div',{class:'c'},g.count+'표')))
+      :h('p',{class:'sub'},'이 반에 등록된 게임이 없어요.'));
+    const csv=()=>{
+      const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+      const rows=[['반','순위','게임','만든 사람','득표']].concat(sorted.map((g,i)=>[adminClass,i+1,g.title,g.maker,g.count]));
+      const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+      const a=h('a',{href:URL.createObjectURL(blob),download:`게임_인기투표_${adminClass}.csv`}); document.body.append(a); a.click(); a.remove();
+    };
+
+    const ta=h('textarea',{id:'bulk',spellcheck:'false',placeholder:'홍길동 | 뱀 게임 | https://padlet.com/... | 방향키로 먹이를 먹는 게임\n김하늘 | 벽돌깨기 | https://padlet.com/...'});
+    ta.value=list.map(g=>[g.maker,g.title,g.link||'',g.desc||''].join(' | ')).join('\n');
+    const saveMsg=h('div',{});
+    const save=async()=>{
+      const out=[];
+      for(const line of ta.value.split('\n')){
+        if(!line.trim()) continue;
+        const [maker,title,link,desc]=line.split('|').map(s=>(s||'').trim());
+        if(!maker||!title){ saveMsg.replaceChildren(h('p',{class:'msg'},'"만든 사람 | 게임 제목" 형식을 지켜 주세요: '+line)); return; }
+        out.push({maker,title,link:safeUrl(link)||'',desc:desc||''});
+      }
+      saveMsg.replaceChildren(h('p',{class:'msg'},'저장하는 중…'));
+      try{
+        const r=await A.setGames(adminPin,adminClass,out);
+        saveMsg.replaceChildren(r.ok?h('p',{class:'msg ok'},`${adminClass} 게임 ${out.length}개를 저장했어요.`):h('p',{class:'msg'},'저장하지 못했어요. 비밀번호를 확인해 주세요.'));
+      }catch(e){ saveMsg.replaceChildren(h('p',{class:'msg'},'서버에 연결하지 못했어요.')); }
+    };
+
+    kids.push(
+      h('section',{class:'panel'},
+        h('label',{for:'acls'},'결과와 게임을 볼 반'),picker),
+      h('section',{class:'panel'},
+        h('h2',{},`${adminClass} 투표 결과`),
+        h('div',{class:'stats'},
+          h('span',{class:'chip '+(curC.active?'open':'shut')},curC.active?'투표 열림':'투표 닫힘'),
+          h('span',{class:'chip'},`최대 ${curC.maxVotes}표`),
+          h('span',{class:'chip'},`참여 ${res.voters}명`),
+          h('span',{class:'chip'},`총 ${total}표`)),
+        podium, ranking,
+        h('div',{class:'btnrow'},
+          h('button',{class:'btn small',type:'button',onclick:viewAdmin},'결과 새로고침'),
+          h('button',{class:'btn small ghost',type:'button',onclick:csv},'CSV로 저장'))),
+      h('section',{class:'panel'},
+        h('h2',{},`${adminClass} 게임 등록`),
+        h('p',{class:'sub'},'한 줄에 게임 하나씩, 칸은 | 로 나눠 주세요: 만든 사람 | 게임 제목 | 패들렛 글 주소(선택) | 한 줄 소개(선택)'),
+        h('p',{class:'sub'},'투표가 시작된 뒤에 목록을 바꾸면 득표가 엉킬 수 있으니, 등록은 투표 전에 끝내 주세요.'),
+        h('div',{style:'margin-top:10px'},ta), saveMsg,
+        h('p',{style:'margin:14px 0 0'},h('button',{class:'btn',type:'button',onclick:save},'게임 목록 저장')))
+    );
+  }
+  kids.push(h('p',{class:'center'},h('button',{class:'btn ghost',type:'button',onclick:()=>{adminPin='';viewLogin();}},'학생 화면으로')));
+  mount(...kids);
 }
 
 document.getElementById('adminLink').addEventListener('click',()=>viewAdminLock());
